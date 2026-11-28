@@ -163,10 +163,10 @@ function Retos() {
                     className={`relative flex h-32 items-end p-5 ${TONE[c.tone]}`}
                   >
                     <img
-                      src={speciesByKey[c.species].image}
-                      alt=""
-                      className="absolute right-4 top-4 h-24 w-24 rounded-3xl object-cover"
-                    />
+  src={speciesByKey[c.species]?.image ?? "/especies/iguana.jpg"}
+  alt={speciesByKey[c.species]?.name ?? "Fauna del campus"}
+  className="absolute right-4 top-4 h-24 w-24 rounded-3xl object-cover"
+/>
 
                     <div>
                       <p className="text-xs font-bold opacity-80">

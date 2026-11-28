@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAlbumRouteImport } from './routes/_authenticated/album'
 import { Route as AuthenticatedAyudaRouteImport } from './routes/_authenticated/ayuda'
+import { Route as AuthenticatedCatalogoRouteImport } from './routes/_authenticated/catalogo'
 import { Route as AuthenticatedEspeciesRouteImport } from './routes/_authenticated/especies'
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedMapaRouteImport } from './routes/_authenticated/mapa'
@@ -59,6 +60,11 @@ const AuthenticatedAlbumRoute = AuthenticatedAlbumRouteImport.update({
 const AuthenticatedAyudaRoute = AuthenticatedAyudaRouteImport.update({
   id: '/ayuda',
   path: '/ayuda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCatalogoRoute = AuthenticatedCatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedEspeciesRoute = AuthenticatedEspeciesRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/album': typeof AuthenticatedAlbumRoute
   '/ayuda': typeof AuthenticatedAyudaRoute
+  '/catalogo': typeof AuthenticatedCatalogoRoute
   '/especies': typeof AuthenticatedEspeciesRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/mapa': typeof AuthenticatedMapaRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/album': typeof AuthenticatedAlbumRoute
   '/ayuda': typeof AuthenticatedAyudaRoute
+  '/catalogo': typeof AuthenticatedCatalogoRoute
   '/especies': typeof AuthenticatedEspeciesRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/mapa': typeof AuthenticatedMapaRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/album': typeof AuthenticatedAlbumRoute
   '/_authenticated/ayuda': typeof AuthenticatedAyudaRoute
+  '/_authenticated/catalogo': typeof AuthenticatedCatalogoRoute
   '/_authenticated/especies': typeof AuthenticatedEspeciesRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/mapa': typeof AuthenticatedMapaRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/album'
     | '/ayuda'
+    | '/catalogo'
     | '/especies'
     | '/inicio'
     | '/mapa'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/album'
     | '/ayuda'
+    | '/catalogo'
     | '/especies'
     | '/inicio'
     | '/mapa'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/album'
     | '/_authenticated/ayuda'
+    | '/_authenticated/catalogo'
     | '/_authenticated/especies'
     | '/_authenticated/inicio'
     | '/_authenticated/mapa'
@@ -284,6 +296,13 @@ declare module '@tanstack/react-router' {
       path: '/ayuda'
       fullPath: '/ayuda'
       preLoaderRoute: typeof AuthenticatedAyudaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/catalogo': {
+      id: '/_authenticated/catalogo'
+      path: '/catalogo'
+      fullPath: '/catalogo'
+      preLoaderRoute: typeof AuthenticatedCatalogoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/especies': {
@@ -363,6 +382,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAlbumRoute: typeof AuthenticatedAlbumRoute
   AuthenticatedAyudaRoute: typeof AuthenticatedAyudaRoute
+  AuthenticatedCatalogoRoute: typeof AuthenticatedCatalogoRoute
   AuthenticatedEspeciesRoute: typeof AuthenticatedEspeciesRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedMapaRoute: typeof AuthenticatedMapaRoute
@@ -379,6 +399,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAlbumRoute: AuthenticatedAlbumRoute,
   AuthenticatedAyudaRoute: AuthenticatedAyudaRoute,
+  AuthenticatedCatalogoRoute: AuthenticatedCatalogoRoute,
   AuthenticatedEspeciesRoute: AuthenticatedEspeciesRoute,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedMapaRoute: AuthenticatedMapaRoute,
