@@ -21,6 +21,7 @@ import { Route as AuthenticatedEspeciesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedMapaRouteImport } from './routes/_authenticated/mapa'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedPremiosRouteImport } from './routes/_authenticated/premios'
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
 import { Route as AuthenticatedUbicacionRouteImport } from './routes/_authenticated/ubicacion'
 import { Route as AuthenticatedComunidadIndexRouteImport } from './routes/_authenticated/comunidad.index'
@@ -87,6 +88,11 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPremiosRoute = AuthenticatedPremiosRouteImport.update({
+  id: '/premios',
+  path: '/premios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRankingRoute = AuthenticatedRankingRouteImport.update({
   id: '/ranking',
   path: '/ranking',
@@ -132,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/inicio': typeof AuthenticatedInicioRoute
   '/mapa': typeof AuthenticatedMapaRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/premios': typeof AuthenticatedPremiosRoute
   '/ranking': typeof AuthenticatedRankingRoute
   '/ubicacion': typeof AuthenticatedUbicacionRoute
   '/retos/$key': typeof AuthenticatedRetosKeyRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/inicio': typeof AuthenticatedInicioRoute
   '/mapa': typeof AuthenticatedMapaRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/premios': typeof AuthenticatedPremiosRoute
   '/ranking': typeof AuthenticatedRankingRoute
   '/ubicacion': typeof AuthenticatedUbicacionRoute
   '/retos/$key': typeof AuthenticatedRetosKeyRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/mapa': typeof AuthenticatedMapaRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/premios': typeof AuthenticatedPremiosRoute
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
   '/_authenticated/ubicacion': typeof AuthenticatedUbicacionRoute
   '/_authenticated/retos/$key': typeof AuthenticatedRetosKeyRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/mapa'
     | '/perfil'
+    | '/premios'
     | '/ranking'
     | '/ubicacion'
     | '/retos/$key'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/inicio'
     | '/mapa'
     | '/perfil'
+    | '/premios'
     | '/ranking'
     | '/ubicacion'
     | '/retos/$key'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/_authenticated/inicio'
     | '/_authenticated/mapa'
     | '/_authenticated/perfil'
+    | '/_authenticated/premios'
     | '/_authenticated/ranking'
     | '/_authenticated/ubicacion'
     | '/_authenticated/retos/$key'
@@ -333,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/premios': {
+      id: '/_authenticated/premios'
+      path: '/premios'
+      fullPath: '/premios'
+      preLoaderRoute: typeof AuthenticatedPremiosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ranking': {
       id: '/_authenticated/ranking'
       path: '/ranking'
@@ -387,6 +406,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedMapaRoute: typeof AuthenticatedMapaRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedPremiosRoute: typeof AuthenticatedPremiosRoute
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
   AuthenticatedUbicacionRoute: typeof AuthenticatedUbicacionRoute
   AuthenticatedRetosKeyRoute: typeof AuthenticatedRetosKeyRoute
@@ -404,6 +424,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedMapaRoute: AuthenticatedMapaRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedPremiosRoute: AuthenticatedPremiosRoute,
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,
   AuthenticatedUbicacionRoute: AuthenticatedUbicacionRoute,
   AuthenticatedRetosKeyRoute: AuthenticatedRetosKeyRoute,
