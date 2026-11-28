@@ -181,7 +181,7 @@ function Catalogo() {
         </h1>
 
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Descubre los animales que comparten con nosotros el campus
+          Descubre algunos de los animales que comparten con nosotros el campus
           de la Universidad Icesi. Conoce sus características,
           comportamientos y la importancia de protegerlos.
         </p>

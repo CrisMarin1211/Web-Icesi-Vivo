@@ -303,11 +303,10 @@ export function RankingContent() {
               }`}
             >
               <img
-                src={peluches}
-                alt={`Peluche ${s.name}`}
-                className="aspect-[3/4] w-full animate-float object-cover"
-                style={{ objectPosition: s.plushPos }}
-              />
+  src={peluches}
+  alt={`Peluche ${s.name}`}
+  className="aspect-[3/4] w-full animate-float object-cover object-center"
+/>
 
               <div className="p-3">
                 <p className="font-bold">{s.name}</p>
