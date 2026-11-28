@@ -7,7 +7,7 @@ import peluches from "@/assets/peluches.jpg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ICESI VIVO — Aprende, participa y compite por la biodiversidad" },
+      { title: "ICESI VIVO" },
       {
         name: "description",
         content:
