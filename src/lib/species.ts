@@ -299,7 +299,7 @@ export const GENERAL_COEXISTENCE = {
     "Respeta sus espacios de descanso y alimentación.",
     "Utiliza el zoom de tu cámara en lugar de acercarte para tomar fotografías.",
     "Mantén las zonas verdes y los cuerpos de agua libres de residuos.",
-    "Si encuentras un animal herido, mantén una distancia segura, registra su ubicación y avisa a SOMA o al personal encargado de la universidad.",
+    "Si encuentras un animal herido, mantén una distancia segura, registra su ubicación y avisa a La Oficina de Sostenibilidad Ambiental o al personal encargado de la universidad.",
     "Si encuentras una cría sola, no la traslades inmediatamente. La ausencia temporal de sus progenitores no significa necesariamente que haya sido abandonada. Consulta al personal encargado antes de intervenir.",
   ],
 };
