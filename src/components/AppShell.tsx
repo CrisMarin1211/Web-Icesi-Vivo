@@ -81,11 +81,11 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col pb-24 md:pb-0">
         {/* ENCABEZADO SUPERIOR: PC Y MÓVIL */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur">
-          <Link to="/inicio" className="font-display text-lg font-extrabold">
+          <Link to="/inicio" className="font-display text-lg font-extrabold md:hidden">
             ICESI <span className="text-primary">VIVO</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-3">
             {me?.isAdmin && (
               <Link
                 to="/admin"
@@ -99,8 +99,9 @@ export function AppShell() {
             <Link
               to="/perfil"
               aria-label="Mi perfil"
-              className="rounded-full transition-transform hover:scale-105"
+              className="flex items-center gap-2 rounded-full transition-transform hover:scale-105"
             >
+              <span className="text-sm font-medium">Perfil</span>
               <Avatar
                 path={me?.profile?.avatar_url}
                 name={me?.profile?.display_name}
@@ -109,7 +110,6 @@ export function AppShell() {
             </Link>
           </div>
         </header>
-
         {/* CONTENIDO */}
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-5 md:px-8 md:py-8">
           <Outlet />
