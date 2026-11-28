@@ -16,11 +16,14 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAlbumRouteImport } from './routes/_authenticated/album'
 import { Route as AuthenticatedAyudaRouteImport } from './routes/_authenticated/ayuda'
+import { Route as AuthenticatedCatalogoRouteImport } from './routes/_authenticated/catalogo'
 import { Route as AuthenticatedEspeciesRouteImport } from './routes/_authenticated/especies'
 import { Route as AuthenticatedInicioRouteImport } from './routes/_authenticated/inicio'
 import { Route as AuthenticatedMapaRouteImport } from './routes/_authenticated/mapa'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedPremiosRouteImport } from './routes/_authenticated/premios'
 import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
+import { Route as AuthenticatedUbicacionRouteImport } from './routes/_authenticated/ubicacion'
 import { Route as AuthenticatedComunidadIndexRouteImport } from './routes/_authenticated/comunidad.index'
 import { Route as AuthenticatedRetosIndexRouteImport } from './routes/_authenticated/retos.index'
 import { Route as AuthenticatedRetosKeyRouteImport } from './routes/_authenticated/retos.$key'
@@ -60,6 +63,11 @@ const AuthenticatedAyudaRoute = AuthenticatedAyudaRouteImport.update({
   path: '/ayuda',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCatalogoRoute = AuthenticatedCatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEspeciesRoute = AuthenticatedEspeciesRouteImport.update({
   id: '/especies',
   path: '/especies',
@@ -80,9 +88,19 @@ const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPremiosRoute = AuthenticatedPremiosRouteImport.update({
+  id: '/premios',
+  path: '/premios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRankingRoute = AuthenticatedRankingRouteImport.update({
   id: '/ranking',
   path: '/ranking',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUbicacionRoute = AuthenticatedUbicacionRouteImport.update({
+  id: '/ubicacion',
+  path: '/ubicacion',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedComunidadIndexRoute =
@@ -115,11 +133,14 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/album': typeof AuthenticatedAlbumRoute
   '/ayuda': typeof AuthenticatedAyudaRoute
+  '/catalogo': typeof AuthenticatedCatalogoRoute
   '/especies': typeof AuthenticatedEspeciesRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/mapa': typeof AuthenticatedMapaRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/premios': typeof AuthenticatedPremiosRoute
   '/ranking': typeof AuthenticatedRankingRoute
+  '/ubicacion': typeof AuthenticatedUbicacionRoute
   '/retos/$key': typeof AuthenticatedRetosKeyRoute
   '/comunidad/': typeof AuthenticatedComunidadIndexRoute
   '/retos/': typeof AuthenticatedRetosIndexRoute
@@ -132,11 +153,14 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/album': typeof AuthenticatedAlbumRoute
   '/ayuda': typeof AuthenticatedAyudaRoute
+  '/catalogo': typeof AuthenticatedCatalogoRoute
   '/especies': typeof AuthenticatedEspeciesRoute
   '/inicio': typeof AuthenticatedInicioRoute
   '/mapa': typeof AuthenticatedMapaRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/premios': typeof AuthenticatedPremiosRoute
   '/ranking': typeof AuthenticatedRankingRoute
+  '/ubicacion': typeof AuthenticatedUbicacionRoute
   '/retos/$key': typeof AuthenticatedRetosKeyRoute
   '/comunidad': typeof AuthenticatedComunidadIndexRoute
   '/retos': typeof AuthenticatedRetosIndexRoute
@@ -151,11 +175,14 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/album': typeof AuthenticatedAlbumRoute
   '/_authenticated/ayuda': typeof AuthenticatedAyudaRoute
+  '/_authenticated/catalogo': typeof AuthenticatedCatalogoRoute
   '/_authenticated/especies': typeof AuthenticatedEspeciesRoute
   '/_authenticated/inicio': typeof AuthenticatedInicioRoute
   '/_authenticated/mapa': typeof AuthenticatedMapaRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/premios': typeof AuthenticatedPremiosRoute
   '/_authenticated/ranking': typeof AuthenticatedRankingRoute
+  '/_authenticated/ubicacion': typeof AuthenticatedUbicacionRoute
   '/_authenticated/retos/$key': typeof AuthenticatedRetosKeyRoute
   '/_authenticated/comunidad/': typeof AuthenticatedComunidadIndexRoute
   '/_authenticated/retos/': typeof AuthenticatedRetosIndexRoute
@@ -170,11 +197,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/album'
     | '/ayuda'
+    | '/catalogo'
     | '/especies'
     | '/inicio'
     | '/mapa'
     | '/perfil'
+    | '/premios'
     | '/ranking'
+    | '/ubicacion'
     | '/retos/$key'
     | '/comunidad/'
     | '/retos/'
@@ -187,11 +217,14 @@ export interface FileRouteTypes {
     | '/admin'
     | '/album'
     | '/ayuda'
+    | '/catalogo'
     | '/especies'
     | '/inicio'
     | '/mapa'
     | '/perfil'
+    | '/premios'
     | '/ranking'
+    | '/ubicacion'
     | '/retos/$key'
     | '/comunidad'
     | '/retos'
@@ -205,11 +238,14 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/album'
     | '/_authenticated/ayuda'
+    | '/_authenticated/catalogo'
     | '/_authenticated/especies'
     | '/_authenticated/inicio'
     | '/_authenticated/mapa'
     | '/_authenticated/perfil'
+    | '/_authenticated/premios'
     | '/_authenticated/ranking'
+    | '/_authenticated/ubicacion'
     | '/_authenticated/retos/$key'
     | '/_authenticated/comunidad/'
     | '/_authenticated/retos/'
@@ -274,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAyudaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/catalogo': {
+      id: '/_authenticated/catalogo'
+      path: '/catalogo'
+      fullPath: '/catalogo'
+      preLoaderRoute: typeof AuthenticatedCatalogoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/especies': {
       id: '/_authenticated/especies'
       path: '/especies'
@@ -302,11 +345,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/premios': {
+      id: '/_authenticated/premios'
+      path: '/premios'
+      fullPath: '/premios'
+      preLoaderRoute: typeof AuthenticatedPremiosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ranking': {
       id: '/_authenticated/ranking'
       path: '/ranking'
       fullPath: '/ranking'
       preLoaderRoute: typeof AuthenticatedRankingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ubicacion': {
+      id: '/_authenticated/ubicacion'
+      path: '/ubicacion'
+      fullPath: '/ubicacion'
+      preLoaderRoute: typeof AuthenticatedUbicacionRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/comunidad/': {
@@ -344,11 +401,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAlbumRoute: typeof AuthenticatedAlbumRoute
   AuthenticatedAyudaRoute: typeof AuthenticatedAyudaRoute
+  AuthenticatedCatalogoRoute: typeof AuthenticatedCatalogoRoute
   AuthenticatedEspeciesRoute: typeof AuthenticatedEspeciesRoute
   AuthenticatedInicioRoute: typeof AuthenticatedInicioRoute
   AuthenticatedMapaRoute: typeof AuthenticatedMapaRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedPremiosRoute: typeof AuthenticatedPremiosRoute
   AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
+  AuthenticatedUbicacionRoute: typeof AuthenticatedUbicacionRoute
   AuthenticatedRetosKeyRoute: typeof AuthenticatedRetosKeyRoute
   AuthenticatedComunidadIndexRoute: typeof AuthenticatedComunidadIndexRoute
   AuthenticatedRetosIndexRoute: typeof AuthenticatedRetosIndexRoute
@@ -359,11 +419,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedAlbumRoute: AuthenticatedAlbumRoute,
   AuthenticatedAyudaRoute: AuthenticatedAyudaRoute,
+  AuthenticatedCatalogoRoute: AuthenticatedCatalogoRoute,
   AuthenticatedEspeciesRoute: AuthenticatedEspeciesRoute,
   AuthenticatedInicioRoute: AuthenticatedInicioRoute,
   AuthenticatedMapaRoute: AuthenticatedMapaRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedPremiosRoute: AuthenticatedPremiosRoute,
   AuthenticatedRankingRoute: AuthenticatedRankingRoute,
+  AuthenticatedUbicacionRoute: AuthenticatedUbicacionRoute,
   AuthenticatedRetosKeyRoute: AuthenticatedRetosKeyRoute,
   AuthenticatedComunidadIndexRoute: AuthenticatedComunidadIndexRoute,
   AuthenticatedRetosIndexRoute: AuthenticatedRetosIndexRoute,

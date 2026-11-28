@@ -26,13 +26,16 @@ function Home() {
   const { data: cycle } = useCycle();
   const { data: board } = useLeaderboard(cycle?.id);
   const { data: mine } = useMyAnswers();
+
   const featured = featuredChallenge();
   const myRow = board?.find((r) => r.user_id === me?.user.id);
   const week = weekStartISO();
+
   const featuredDone =
     mine?.answers.filter(
       (a) => a.week_start === week && a.questions?.challenge_key === featured.key,
     ).length ?? 0;
+
   const discovered = new Set(
     mine?.answers
       .filter((a) => a.is_correct && a.questions?.species)
@@ -54,6 +57,8 @@ function Home() {
 
   const prize = cycle ? speciesByKey[cycle.prize_species as SpeciesKey] : null;
 
+  const featuredSpecies = speciesByKey[featured.species as SpeciesKey];
+
   return (
     <div className="space-y-5">
       <div>
@@ -72,9 +77,12 @@ function Home() {
           <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-lime-foreground">
             Reto semanal activo
           </span>
+
           <h2 className="mt-4 text-3xl font-extrabold">{featured.name}</h2>
+
           <p className="mt-1 max-w-sm text-sm opacity-90">{featured.description}</p>
-          <div className="mt-5 max-w-xs">
+
+          <div className="mt-5 max-w-xs pr-32 md:pr-0">
             <div className="mb-1 flex justify-between text-xs">
               <span>Progreso</span>
               <span>
@@ -85,6 +93,7 @@ function Home() {
                   : `${featuredDone}/${featured.count}`}
               </span>
             </div>
+
             <Progress
               value={
                 featured.key === "memoria"
@@ -96,14 +105,18 @@ function Home() {
               className="h-2.5 bg-primary-foreground/20 [&>div]:bg-lime"
             />
           </div>
+
           <Button variant="lime" className="mt-5">
             Participar <ArrowRight />
           </Button>
-          <img
-            src={speciesByKey[featured.species].image}
-            alt=""
-            className="absolute -bottom-6 -right-6 h-40 w-40 rotate-6 rounded-3xl object-cover opacity-90 transition-transform group-hover:rotate-0 md:h-52 md:w-52"
-          />
+
+          {featuredSpecies && (
+            <img
+              src={featuredSpecies.image}
+              alt=""
+              className="absolute -bottom-6 -right-6 h-40 w-40 rotate-6 rounded-3xl object-cover opacity-90 transition-transform group-hover:rotate-0 md:h-52 md:w-52"
+            />
+          )}
         </Link>
 
         <Link to="/ranking" className="rounded-4xl bg-lime p-6 text-lime-foreground">
@@ -123,9 +136,11 @@ function Home() {
           <div className="flex items-center gap-2 text-sm font-semibold">
             <Clock className="h-4 w-4" /> Cierre de la competencia
           </div>
+
           <div className="mt-4">
             <Countdown target={cycle?.ends_at} />
           </div>
+
           {cycle && (
             <p className="mt-3 text-xs opacity-80">
               Semana {formatDate(cycle.starts_at)} – {formatDate(cycle.ends_at)}
@@ -140,7 +155,9 @@ function Home() {
           <div className="flex items-center gap-2 text-sm font-semibold text-primary">
             <Gift className="h-4 w-4" /> Próximo premio
           </div>
+
           <h3 className="mt-2 text-2xl font-extrabold">Premio {prize?.name ?? ""}</h3>
+
           <p className="text-sm text-muted-foreground">
             {cycle
               ? cycle.in_season
@@ -148,6 +165,7 @@ function Home() {
                 : "Sin premios en vacaciones"
               : ""}
           </p>
+
           {prize && (
             <img
               src={peluches}
@@ -162,7 +180,9 @@ function Home() {
           <div className="flex items-center gap-2 text-sm font-semibold text-nature">
             <Target className="h-4 w-4" /> Progreso personal
           </div>
+
           <p className="mt-2 text-sm text-muted-foreground">Especies descubiertas</p>
+
           <div className="mt-2 flex gap-2">
             {SPECIES.map((s) => (
               <img
@@ -170,15 +190,19 @@ function Home() {
                 src={s.image}
                 alt={s.name}
                 title={s.name}
-                className={`h-12 w-12 rounded-2xl object-cover ${discovered.has(s.key) ? "ring-2 ring-nature" : "opacity-30 grayscale"}`}
+                className={`h-12 w-12 rounded-2xl object-cover ${
+                  discovered.has(s.key) ? "ring-2 ring-nature" : "opacity-30 grayscale"
+                }`}
               />
             ))}
           </div>
+
           <div className="mt-4 grid grid-cols-2 gap-2 text-center">
             <div className="rounded-2xl bg-muted p-3">
               <div className="font-display text-2xl font-bold">{myRow?.points ?? 0}</div>
               <div className="text-xs text-muted-foreground">puntos</div>
             </div>
+
             <div className="rounded-2xl bg-muted p-3">
               <div className="font-display text-2xl font-bold">
                 {myRow?.completed ?? 0}/{CHALLENGES.length}
@@ -192,10 +216,12 @@ function Home() {
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-extrabold">Fotos recientes de la comunidad</h2>
+
           <Link to="/comunidad" className="text-sm font-semibold text-primary">
             Ver todo
           </Link>
         </div>
+
         {photos && photos.length > 0 ? (
           <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
             {photos.map((p) => (
@@ -214,6 +240,7 @@ function Home() {
             className="flex items-center gap-4 rounded-3xl border-2 border-dashed border-primary/30 bg-card p-5"
           >
             <Camera className="h-8 w-8 text-primary" />
+
             <div>
               <p className="font-semibold">Aún no hay fotos publicadas</p>
               <p className="text-sm text-muted-foreground">

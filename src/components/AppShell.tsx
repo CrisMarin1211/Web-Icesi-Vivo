@@ -5,6 +5,7 @@ import {
   Map,
   Gamepad2,
   BookImage,
+  BookOpen,
   Users,
   User,
   LogOut,
@@ -18,6 +19,7 @@ import { Avatar } from "@/lib/media";
 const NAV = [
   { to: "/inicio", label: "Inicio", icon: Home },
   { to: "/mapa", label: "Mapa", icon: Map },
+  { to: "/catalogo", label: "Catálogo", icon: BookOpen },
   { to: "/retos", label: "Retos", icon: Gamepad2 },
   { to: "/album", label: "Álbum", icon: BookImage },
   { to: "/comunidad", label: "Comunidad", icon: Users },

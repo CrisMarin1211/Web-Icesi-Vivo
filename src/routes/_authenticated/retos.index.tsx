@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { CheckCircle2, Star, Timer, Trophy, Target } from "lucide-react";
+import { CheckCircle2, Star, Timer, Trophy, Target, Gift } from "lucide-react";
 
 import {
   CHALLENGES,
@@ -16,6 +16,7 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Countdown } from "@/components/Countdown";
 import { RankingContent } from "./ranking";
+import { PremiosContent } from "./premios";
 
 export const Route = createFileRoute("/_authenticated/retos/")({
   head: () => ({
@@ -38,7 +39,7 @@ const TONE = {
 };
 
 function Retos() {
-  const [activeTab, setActiveTab] = useState<"retos" | "ranking">("retos");
+  const [activeTab, setActiveTab] = useState<"retos" | "ranking" | "premios">("retos");
 
   const { data } = useMyAnswers();
 
@@ -74,8 +75,8 @@ function Retos() {
       {/* Pestañas */}
       <div
         role="tablist"
-        aria-label="Secciones de retos y ranking"
-        className="grid grid-cols-2 gap-2 rounded-2xl bg-muted p-1.5"
+        aria-label="Secciones de retos, ranking y premios"
+        className="grid grid-cols-3 gap-2 rounded-2xl bg-muted p-1.5"
       >
         <button
           type="button"
@@ -105,6 +106,20 @@ function Retos() {
         >
           <Trophy className="h-4 w-4" />
           Ranking
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "premios"}
+          onClick={() => setActiveTab("premios")}
+          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold transition-all ${
+            activeTab === "premios"
+              ? "bg-card text-primary shadow-card"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Gift className="h-4 w-4" />
+          Premios
         </button>
       </div>
 
@@ -137,8 +152,8 @@ function Retos() {
                 <article key={c.key} className="overflow-hidden rounded-4xl bg-card shadow-card">
                   <div className={`relative flex h-32 items-end p-5 ${TONE[c.tone]}`}>
                     <img
-                      src={speciesByKey[c.species].image}
-                      alt=""
+                      src={speciesByKey[c.species]?.image ?? "/especies/iguana.jpg"}
+                      alt={speciesByKey[c.species]?.name ?? "Fauna del campus"}
                       className="absolute right-4 top-4 h-24 w-24 rounded-3xl object-cover"
                     />
 
@@ -194,10 +209,15 @@ function Retos() {
             })}
           </div>
         </div>
-      ) : (
+      ) : activeTab === "ranking" ? (
         /* Contenido de Ranking */
         <div role="tabpanel">
           <RankingContent />
+        </div>
+      ) : (
+        /* Contenido de Premios */
+        <div role="tabpanel">
+          <PremiosContent />
         </div>
       )}
     </div>
