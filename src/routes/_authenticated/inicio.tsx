@@ -56,69 +56,94 @@ function Home() {
   });
 
   const prize = cycle ? speciesByKey[cycle.prize_species as SpeciesKey] : null;
-
   const featuredSpecies = speciesByKey[featured.species as SpeciesKey];
 
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[22px] font-medium text-muted-foreground">
           Hola, {me?.profile?.display_name ?? "guardián"} 👋
         </p>
-        <h1 className="text-3xl font-extrabold md:text-4xl">¿Listo para el reto de hoy?</h1>
+
+        <h1 className="mt-1 text-3xl font-extrabold md:text-4xl">¿Listo para el reto de hoy?</h1>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
+        {/* Reto semanal activo */}
         <Link
           to="/retos/$key"
           params={{ key: featured.key }}
-          className="group relative overflow-hidden rounded-4xl bg-hero p-6 text-primary-foreground shadow-card md:col-span-2"
+          className="group relative isolate overflow-hidden rounded-4xl bg-hero p-6 text-primary-foreground shadow-card md:col-span-2"
         >
-          <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-lime-foreground">
-            Reto semanal activo
-          </span>
+          {/* Contenido del reto */}
+          <div className="relative z-10 min-w-0 pr-0 min-[380px]:pr-16 sm:pr-24 md:pr-28 lg:pr-36">
+            <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-lime-foreground">
+              Reto semanal activo
+            </span>
 
-          <h2 className="mt-4 text-3xl font-extrabold">{featured.name}</h2>
+            <h2 className="mt-4 text-3xl font-extrabold">{featured.name}</h2>
 
-          <p className="mt-1 max-w-sm text-sm opacity-90">{featured.description}</p>
+            <p className="mt-1 max-w-sm text-sm opacity-90">{featured.description}</p>
 
-          <div className="mt-5 max-w-xs pr-32 md:pr-0">
-            <div className="mb-1 flex justify-between text-xs">
-              <span>Progreso</span>
-              <span>
-                {featured.key === "memoria"
-                  ? mine?.memory.some((m) => m.week_start === week)
-                    ? "1/1"
-                    : "0/1"
-                  : `${featuredDone}/${featured.count}`}
-              </span>
+            <div className="mt-5 max-w-xs">
+              <div className="mb-1 flex justify-between text-xs">
+                <span>Progreso</span>
+                <span>
+                  {featured.key === "memoria"
+                    ? mine?.memory.some((m) => m.week_start === week)
+                      ? "1/1"
+                      : "0/1"
+                    : `${featuredDone}/${featured.count}`}
+                </span>
+              </div>
+
+              <Progress
+                value={
+                  featured.key === "memoria"
+                    ? mine?.memory.some((m) => m.week_start === week)
+                      ? 100
+                      : 0
+                    : (featuredDone / featured.count) * 100
+                }
+                className="h-2.5 bg-primary-foreground/20 [&>div]:bg-lime"
+              />
             </div>
 
-            <Progress
-              value={
-                featured.key === "memoria"
-                  ? mine?.memory.some((m) => m.week_start === week)
-                    ? 100
-                    : 0
-                  : (featuredDone / featured.count) * 100
-              }
-              className="h-2.5 bg-primary-foreground/20 [&>div]:bg-lime"
-            />
+            <Button variant="lime" className="mt-5">
+              Participar <ArrowRight />
+            </Button>
           </div>
 
-          <Button variant="lime" className="mt-5">
-            Participar <ArrowRight />
-          </Button>
-
+          {/* Ardilla: se reduce y desaparece en pantallas pequeñas */}
           {featuredSpecies && (
             <img
               src={featuredSpecies.image}
               alt=""
-              className="absolute -bottom-6 -right-6 h-40 w-40 rotate-6 rounded-3xl object-cover opacity-90 transition-transform group-hover:rotate-0 md:h-52 md:w-52"
+              className="
+      pointer-events-none
+      absolute
+      -bottom-6
+      -right-6
+      hidden
+      h-40
+      w-40
+      rotate-6
+      rounded-3xl
+      object-cover
+      opacity-90
+      transition-transform
+      group-hover:rotate-0
+      md:block
+      md:h-44
+      md:w-44
+      lg:h-52
+      lg:w-52
+    "
             />
           )}
         </Link>
 
+        {/* Mi posición */}
         <Link to="/ranking" className="rounded-4xl bg-lime p-6 text-lime-foreground">
           <Trophy className="h-7 w-7" />
           <p className="mt-3 text-sm font-semibold">Mi posición</p>
@@ -132,6 +157,7 @@ function Home() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
+        {/* Cierre de competencia */}
         <div className="rounded-4xl bg-violet p-6 text-violet-foreground">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <Clock className="h-4 w-4" /> Cierre de la competencia
@@ -148,6 +174,7 @@ function Home() {
           )}
         </div>
 
+        {/* Próximo premio */}
         <Link
           to="/ranking"
           className="relative overflow-hidden rounded-4xl bg-card p-6 shadow-card"
@@ -176,25 +203,31 @@ function Home() {
           )}
         </Link>
 
-        <div className="rounded-4xl bg-card p-6 shadow-card">
+        {/* Progreso personal */}
+        <div className="min-w-0 overflow-hidden rounded-4xl bg-card p-6 shadow-card">
           <div className="flex items-center gap-2 text-sm font-semibold text-nature">
             <Target className="h-4 w-4" /> Progreso personal
           </div>
 
           <p className="mt-2 text-sm text-muted-foreground">Especies descubiertas</p>
 
-          <div className="mt-2 flex gap-2">
-            {SPECIES.map((s) => (
-              <img
-                key={s.key}
-                src={s.image}
-                alt={s.name}
-                title={s.name}
-                className={`h-12 w-12 rounded-2xl object-cover ${
-                  discovered.has(s.key) ? "ring-2 ring-nature" : "opacity-30 grayscale"
-                }`}
-              />
-            ))}
+          {/* Scroll horizontal de especies */}
+          <div className="mt-2 w-full min-w-0 overflow-x-auto overflow-y-hidden">
+            <div className="flex w-max gap-2 px-1 py-2">
+              {SPECIES.map((s) => (
+                <img
+                  key={s.key}
+                  src={s.image}
+                  alt={s.name}
+                  title={s.name}
+                  className={`h-12 w-12 shrink-0 rounded-2xl object-cover ${
+                    discovered.has(s.key)
+                      ? "ring-2 ring-nature ring-offset-1 ring-offset-card"
+                      : "opacity-30 grayscale"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2 text-center">
@@ -213,6 +246,7 @@ function Home() {
         </div>
       </div>
 
+      {/* Fotos recientes de la comunidad */}
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-xl font-extrabold">Fotos recientes de la comunidad</h2>
