@@ -1,8 +1,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.18";
   };
@@ -66,6 +64,7 @@ export type Database = {
           },
         ];
       };
+
       campus_monuments: {
         Row: {
           id: string;
@@ -90,6 +89,7 @@ export type Database = {
         };
         Relationships: [];
       };
+
       cycles: {
         Row: {
           created_at: string;
@@ -120,6 +120,7 @@ export type Database = {
         };
         Relationships: [];
       };
+
       forum_comments: {
         Row: {
           body: string;
@@ -169,6 +170,7 @@ export type Database = {
           },
         ];
       };
+
       forum_likes: {
         Row: {
           post_id: string;
@@ -199,6 +201,7 @@ export type Database = {
           },
         ];
       };
+
       forum_posts: {
         Row: {
           body: string;
@@ -240,6 +243,7 @@ export type Database = {
           },
         ];
       };
+
       memory_results: {
         Row: {
           created_at: string;
@@ -285,6 +289,7 @@ export type Database = {
           },
         ];
       };
+
       monument_codes: {
         Row: {
           code: string;
@@ -308,6 +313,7 @@ export type Database = {
           },
         ];
       };
+
       monument_questions: {
         Row: {
           monument_id: string;
@@ -338,6 +344,7 @@ export type Database = {
           },
         ];
       };
+
       monument_unlocks: {
         Row: {
           created_at: string;
@@ -371,6 +378,7 @@ export type Database = {
           },
         ];
       };
+
       photo_comments: {
         Row: {
           body: string;
@@ -410,6 +418,7 @@ export type Database = {
           },
         ];
       };
+
       photo_likes: {
         Row: {
           photo_id: string;
@@ -440,6 +449,7 @@ export type Database = {
           },
         ];
       };
+
       photos: {
         Row: {
           created_at: string;
@@ -484,6 +494,7 @@ export type Database = {
           },
         ];
       };
+
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -511,6 +522,7 @@ export type Database = {
         };
         Relationships: [];
       };
+
       question_answers: {
         Row: {
           correct_index: number;
@@ -534,6 +546,7 @@ export type Database = {
           },
         ];
       };
+
       questions: {
         Row: {
           challenge_key: string;
@@ -564,6 +577,7 @@ export type Database = {
         };
         Relationships: [];
       };
+
       reports: {
         Row: {
           created_at: string;
@@ -602,6 +616,38 @@ export type Database = {
           },
         ];
       };
+
+      support_messages: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          email: string;
+          subject: string;
+          message: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          email: string;
+          subject: string;
+          message: string;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          email?: string;
+          subject?: string;
+          message?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+
       user_roles: {
         Row: {
           id: string;
@@ -620,6 +666,7 @@ export type Database = {
         };
         Relationships: [];
       };
+
       winners: {
         Row: {
           accuracy: number;
@@ -672,11 +719,16 @@ export type Database = {
         ];
       };
     };
+
     Views: {
       [_ in never]: never;
     };
+
     Functions: {
-      bogota_week_start: { Args: never; Returns: string };
+      bogota_week_start: {
+        Args: never;
+        Returns: string;
+      };
       ensure_cycle: {
         Args: never;
         Returns: {
@@ -702,9 +754,16 @@ export type Database = {
         };
         Returns: boolean;
       };
-      is_season: { Args: { _d: string }; Returns: boolean };
+      is_season: {
+        Args: {
+          _d: string;
+        };
+        Returns: boolean;
+      };
       leaderboard: {
-        Args: { _cycle: string };
+        Args: {
+          _cycle: string;
+        };
         Returns: {
           accuracy: number;
           avatar_url: string;
@@ -719,21 +778,42 @@ export type Database = {
           username: string;
         }[];
       };
-      list_campus_monuments: { Args: never; Returns: Json };
-      month_species: { Args: { _d: string }; Returns: string };
-      submit_answer: {
-        Args: { _choice: number; _question_id: string };
+      list_campus_monuments: {
+        Args: never;
         Returns: Json;
       };
-      submit_memory: { Args: { _moves: number }; Returns: Json };
+      month_species: {
+        Args: {
+          _d: string;
+        };
+        Returns: string;
+      };
+      submit_answer: {
+        Args: {
+          _choice: number;
+          _question_id: string;
+        };
+        Returns: Json;
+      };
+      submit_memory: {
+        Args: {
+          _moves: number;
+        };
+        Returns: Json;
+      };
       unlock_monument: {
-        Args: { _code: string; _monument_id: string };
+        Args: {
+          _code: string;
+          _monument_id: string;
+        };
         Returns: boolean;
       };
     };
+
     Enums: {
       app_role: "admin" | "moderator" | "user";
     };
+
     CompositeTypes: {
       [_ in never]: never;
     };
@@ -836,19 +916,19 @@ export type Enums<
     : never;
 
 export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
+  DefaultSchemaCompositeTypeNameOrOptions extends
     keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (DefaultSchemaCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends {
+> = DefaultSchemaCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : DefaultSchemaCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][DefaultSchemaCompositeTypeNameOrOptions]
     : never;
 
 export const Constants = {
