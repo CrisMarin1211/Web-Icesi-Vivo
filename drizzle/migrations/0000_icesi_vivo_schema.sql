@@ -395,7 +395,7 @@ insert into public.questions (id, challenge_key, position, prompt, options, spec
 ('qr5','relampago',5,'¿Cuál es la mejor forma de fotografiar fauna?','{"Acercarse mucho","Usar zoom y mantener distancia","Atraerla con comida","Tocarla para que pose"}',null,'Usa zoom y respeta su espacio: la foto nunca vale más que su bienestar.');
 
 insert into public.question_answers (question_id, correct_index) values
-('qq1',0),('qq2',1),('qq3',0),('qq4',1),('qq5',2),
+('qq1',0),('qq2',1),('qq3',1),('qq4',1),('qq5',2),
 ('qm1',0),('qm2',1),('qm3',1),('qm4',0),('qm5',1),
 ('qd1',1),('qd2',0),('qd3',2),('qd4',1),('qd5',3),
 ('qh1',1),('qh2',1),('qh3',0),('qh4',1),('qh5',1),

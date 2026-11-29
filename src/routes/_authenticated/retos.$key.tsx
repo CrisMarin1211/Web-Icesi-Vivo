@@ -209,7 +209,7 @@ function Quiz({ challengeKey, timed }: { challengeKey: string; timed: boolean })
         <img
           src={sp.image}
           alt="¿Qué especie es?"
-          className="aspect-[4/3] w-full rounded-3xl object-cover"
+          className="aspect-4/3 w-full rounded-3xl object-cover"
         />
       )}
 
