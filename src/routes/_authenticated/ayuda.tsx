@@ -140,48 +140,13 @@ function AyudaAnimal() {
           >
             Contactar
           </a>
-          <Dialog>
-            <DialogTrigger asChild>
-              <button
-                type="button"
-                className="flex items-center justify-center gap-1 rounded-full bg-secondary py-2.5 font-semibold text-primary"
-              >
-                Ver ubicación
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-            </DialogTrigger>
-
-            <DialogContent className="max-w-sm overflow-hidden rounded-3xl p-0">
-              <div className="space-y-4 p-5">
-                <DialogHeader>
-                  <DialogTitle className="text-xl font-extrabold">Edificio K</DialogTitle>
-
-                  <DialogDescription>Oficina de Sostenibilidad Ambiental</DialogDescription>
-                </DialogHeader>
-
-                <img
-                  src="/edificiok.png"
-                  alt="Edificio K de la Universidad Icesi"
-                  className="h-52 w-full rounded-2xl object-cover"
-                />
-
-                <p className="text-sm text-muted-foreground">
-                  Frente a la cancha de tennis y junto al edificio L, puedes encontrar en la Oficina
-                  de Sostenibilidad Ambiental, ubicada en el primer piso del edificio K.
-                </p>
-
-                <a
-                  href={SOMA_MAP}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 font-semibold text-primary-foreground"
-                >
-                  Cómo llegar
-                  <ArrowUpRight className="h-4 w-4" />
-                </a>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <Link
+            to="/ubicacion"
+            className="flex items-center justify-center gap-2 rounded-full bg-secondary px-4 py-3 text-sm font-semibold text-primary"
+          >
+            Ver ubicación
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 

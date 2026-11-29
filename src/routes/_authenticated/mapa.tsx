@@ -3,14 +3,17 @@ import { lazy, Suspense, useState } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { MapPin, LockKeyhole, ArrowRight, Check, Trees, Utensils } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
-import { SPECIES, speciesByKey, type SpeciesKey } from "@/lib/species";
+import { speciesByKey } from "@/lib/species";
 import { getMonuments, unlockMonument } from "@/lib/monuments.functions";
 import { isLocated, unlockSchema } from "@/lib/monuments";
+import type { SpeciesKey } from "@/lib/species";
 import { MonumentQuiz } from "@/components/MonumentQuiz";
 
 const CampusMap = lazy(() => import("@/components/CampusMap"));
+
+// Únicamente los cuatro monumentos oficiales
+const MONUMENT_KEYS: SpeciesKey[] = ["iguana", "guatin", "ardilla", "pato"];
 
 const monumentsQuery = queryOptions({
   queryKey: ["campus-monuments"],
@@ -21,7 +24,6 @@ export const Route = createFileRoute("/_authenticated/mapa")({
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData(monumentsQuery);
   },
-
   head: () => ({
     meta: [
       { title: "Mapa del campus — ICESI VIVO" },
@@ -30,10 +32,7 @@ export const Route = createFileRoute("/_authenticated/mapa")({
         content:
           "Descubre los monumentos de la fauna de Icesi y participa en sus actividades educativas.",
       },
-      {
-        property: "og:title",
-        content: "Mapa del campus — ICESI VIVO",
-      },
+      { property: "og:title", content: "Mapa del campus — ICESI VIVO" },
       {
         property: "og:description",
         content: "Los monumentos de iguana, ardilla, pato y guatín en el campus de Icesi.",
@@ -42,7 +41,6 @@ export const Route = createFileRoute("/_authenticated/mapa")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-
   component: MapPage,
 });
 
@@ -56,9 +54,11 @@ function MapPage() {
   const qc = useQueryClient();
   const unlock = useServerFn(unlockMonument);
 
+  // Filtrar exclusivamente los cuatro monumentos
+  const campusMonuments = monuments.filter((monument) => MONUMENT_KEYS.includes(monument.species));
+
   const mutation = useMutation({
     mutationFn: unlock,
-
     onSuccess: async (result) => {
       if (!result.unlocked) {
         setError("El código no corresponde a este monumento.");
@@ -72,36 +72,25 @@ function MapPage() {
         queryKey: monumentsQuery.queryKey,
       });
     },
-
     onError: () => {
       setError("No se pudo comprobar el código. Inténtalo de nuevo.");
     },
   });
 
-  const monument = monuments.find((m) => m.species === selected);
+  const monument = campusMonuments.find((m) => m.id === selected);
+  const species = speciesByKey[monument?.species ?? selected];
 
-  const species =
-    speciesByKey[monument?.species ?? selected] ?? speciesByKey["iguana"] ?? SPECIES[0];
+  const located = campusMonuments.filter(isLocated).length;
 
-  const located = monuments.filter(isLocated).length;
-
-  // Recibe un string desde CampusMap y comprueba que sea una especie válida.
+  // CampusMap entrega un string, por eso validamos la especie aquí
   function select(id: string) {
-    const validSpecies = SPECIES.some((species) => species.key === id);
-
-    if (!validSpecies) return;
+    if (!MONUMENT_KEYS.includes(id as SpeciesKey)) {
+      return;
+    }
 
     setSelected(id as SpeciesKey);
     setError("");
     setCode("");
-  }
-
-  if (!species) {
-    return (
-      <div className="rounded-2xl bg-card p-6 text-center">
-        <p className="text-sm text-muted-foreground">No hay información de especies disponible.</p>
-      </div>
-    );
   }
 
   return (
@@ -121,11 +110,11 @@ function MapPage() {
 
       <ClientOnly fallback={<MapSkeleton />}>
         <Suspense fallback={<MapSkeleton />}>
-          <CampusMap monuments={monuments} selected={selected} onSelect={select} />
+          <CampusMap monuments={campusMonuments} selected={selected} onSelect={select} />
         </Suspense>
       </ClientOnly>
 
-      {located < monuments.length && (
+      {located < campusMonuments.length && (
         <p className="flex gap-2 text-xs text-muted-foreground">
           <MapPin className="h-4 w-4 shrink-0" />
 
@@ -135,25 +124,27 @@ function MapPage() {
         </p>
       )}
 
+      {/* Solo los cuatro monumentos */}
       <div className="grid grid-cols-4 gap-2" aria-label="Monumentos del campus">
-        {SPECIES.map((s) => {
-          const m = monuments.find((item) => item.species === s.key);
+        {MONUMENT_KEYS.map((key) => {
+          const s = speciesByKey[key];
+          const m = campusMonuments.find((item) => item.species === key);
 
           return (
             <Button
-              key={s.key}
-              variant={selected === s.key ? "default" : "outline"}
-              onClick={() => select(s.key)}
-              aria-pressed={selected === s.key}
+              key={key}
+              variant={selected === key ? "default" : "outline"}
+              onClick={() => select(key)}
+              aria-pressed={selected === key}
               className="h-auto min-w-0 flex-col gap-1.5 rounded-2xl px-1 py-3"
             >
               <img src={s.image} alt="" className="h-10 w-10 rounded-full object-cover" />
 
-              <span className="text-xs">{s.key === "iguana" ? "Iguana" : s.name}</span>
+              <span className="text-xs">{key === "iguana" ? "Iguana" : s.name}</span>
 
               <span
-                className={`flex items-center gap-1 text-[10px] ${
-                  selected === s.key ? "text-primary-foreground/80" : "text-muted-foreground"
+                className={`flex flex-col items-center gap-0.5 text-[9px] sm:flex-row sm:text-[10px] ${
+                  selected === key ? "text-primary-foreground/80" : "text-muted-foreground"
                 }`}
               >
                 {m?.unlocked ? <Check className="h-3 w-3" /> : <LockKeyhole className="h-3 w-3" />}
@@ -170,7 +161,7 @@ function MapPage() {
           <img
             src={species.image}
             alt={species.name}
-            className="h-44 w-full object-cover sm:h-full"
+            className="h-44 w-full object-cover object-top sm:h-full"
           />
 
           <div className="space-y-3 p-5">
@@ -182,14 +173,12 @@ function MapPage() {
             <div>
               <h2 className="text-2xl font-extrabold">{species.name}</h2>
 
-              {species.scientific && (
-                <p className="text-xs italic text-muted-foreground">{species.scientific}</p>
-              )}
+              <p className="text-xs italic text-muted-foreground">{species.scientific}</p>
             </div>
 
             <p className="text-sm text-muted-foreground">{species.short}</p>
 
-            {species.traits.length > 0 && <p className="text-sm">{species.traits.join(" · ")}</p>}
+            <p className="text-sm">{species.traits.join(" · ")}</p>
           </div>
         </div>
 
@@ -197,30 +186,22 @@ function MapPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <p className="text-sm">
               <Utensils className="mb-1 h-4 w-4 text-primary" />
-
               <span className="font-semibold">Alimentación</span>
-
               <br />
-
-              {species.diet || "Información próximamente disponible."}
+              {species.diet}
             </p>
 
             <p className="text-sm">
               <Trees className="mb-1 h-4 w-4 text-nature" />
-
               <span className="font-semibold">Hábitat</span>
-
               <br />
-
-              {species.habitat || "Información próximamente disponible."}
+              {species.habitat}
             </p>
           </div>
 
-          {species.care && (
-            <p className="rounded-2xl bg-secondary p-3 text-sm text-secondary-foreground">
-              {species.care}
-            </p>
-          )}
+          <p className="rounded-2xl bg-secondary p-3 text-sm text-secondary-foreground">
+            {species.care}
+          </p>
 
           <div className="border-t pt-4">
             <h3 className="flex items-center gap-2 font-bold">
@@ -300,5 +281,5 @@ function MapPage() {
 }
 
 function MapSkeleton() {
-  return <div className="h-[330px] animate-pulse rounded-3xl bg-muted md:h-[420px]" />;
+  return <div className="h-82.5 animate-pulse rounded-3xl bg-muted md:h-105" />;
 }
