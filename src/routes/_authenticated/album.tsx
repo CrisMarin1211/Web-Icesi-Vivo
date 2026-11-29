@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Camera, Heart, MessageCircle, Star, Flag, Clock, Images, UserRound } from "lucide-react";
+import { Camera, Heart, MessageCircle, Star, Flag, Images, UserRound, Trash2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -88,6 +88,39 @@ function Album() {
   );
 }
 
+/* ---------------- Función para eliminar fotografías ---------------- */
+
+async function deletePhoto(id: string, userId: string, qc: ReturnType<typeof useQueryClient>) {
+  const confirmed = window.confirm(
+    "¿Estás seguro de que deseas eliminar esta fotografía? Esta acción no se puede deshacer.",
+  );
+
+  if (!confirmed) return;
+
+  const { data, error } = await supabase
+    .from("photos")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id");
+
+  if (error) {
+    console.error("Error al eliminar fotografía:", error);
+    toast.error("No se pudo eliminar la fotografía.");
+    return;
+  }
+
+  if (!data?.length) {
+    toast.error("No se eliminó la fotografía. Comprueba los permisos de Supabase.");
+    return;
+  }
+
+  toast.success("Fotografía eliminada correctamente.");
+
+  await qc.invalidateQueries({ queryKey: ["photos"] });
+  await qc.invalidateQueries({ queryKey: ["my-album"] });
+}
+
 /* ---------------- Fotos comunitarias ---------------- */
 
 function PhotosGallery() {
@@ -98,14 +131,16 @@ function PhotosGallery() {
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
 
-  const { data: photos, isLoading } = useQuery({
+  const {
+    data: photos,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["photos", filter],
     queryFn: async () => {
       let q = supabase
         .from("photos")
-        .select(
-          "*, profiles(display_name, username, avatar_url), photo_likes(user_id), photo_comments(id)",
-        )
+        .select("*")
         .eq("status", "approved")
         .order("created_at", { ascending: false });
 
@@ -114,23 +149,12 @@ function PhotosGallery() {
       }
 
       const { data, error } = await q;
-      if (error) throw error;
 
-      return data ?? [];
-    },
-  });
-
-  const { data: myPending } = useQuery({
-    queryKey: ["my-photo-status", me?.user.id],
-    enabled: !!me,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("photos")
-        .select("id, status")
-        .eq("user_id", me!.user.id)
-        .in("status", ["pending", "rejected"]);
+      console.log("Fotografías recibidas:", data);
+      console.log("Error al consultar fotografías:", error);
 
       if (error) throw error;
+
       return data ?? [];
     },
   });
@@ -139,18 +163,31 @@ function PhotosGallery() {
     if (!me) return;
 
     if (liked) {
-      await supabase.from("photo_likes").delete().eq("photo_id", id).eq("user_id", me.user.id);
+      const { error } = await supabase
+        .from("photo_likes")
+        .delete()
+        .eq("photo_id", id)
+        .eq("user_id", me.user.id);
+
+      if (error) {
+        toast.error("No se pudo quitar el me gusta");
+        return;
+      }
     } else {
-      await supabase.from("photo_likes").insert({
+      const { error } = await supabase.from("photo_likes").insert({
         photo_id: id,
         user_id: me.user.id,
       });
+
+      if (error) {
+        toast.error("No se pudo registrar el me gusta");
+        return;
+      }
     }
 
     qc.invalidateQueries({ queryKey: ["photos"] });
   }
 
-  const featured = photos?.filter((p) => p.featured) ?? [];
   const current = photos?.find((p) => p.id === detail);
 
   return (
@@ -182,44 +219,10 @@ function PhotosGallery() {
         ))}
       </div>
 
-      {(myPending?.length ?? 0) > 0 && (
-        <div className="rounded-3xl bg-secondary p-4 text-secondary-foreground">
-          <p className="text-sm font-semibold">
-            <Clock className="mr-1 inline h-4 w-4" />
-            Tus fotografías en moderación:{" "}
-            {myPending?.filter((p) => p.status === "pending").length ?? 0} pendientes
-            {(myPending?.filter((p) => p.status === "rejected").length ?? 0) > 0 &&
-              ` · ${myPending?.filter((p) => p.status === "rejected").length} no aprobadas`}
-          </p>
-        </div>
-      )}
-
-      {featured.length > 0 && (
-        <section>
-          <h3 className="mb-2 flex items-center gap-1 font-extrabold">
-            <Star className="h-4 w-4 text-primary" />
-            Destacadas
-          </h3>
-
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {featured.map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setDetail(p.id)}
-                className="relative w-56 shrink-0 overflow-hidden rounded-3xl"
-              >
-                <MediaImage
-                  path={p.image_url}
-                  alt={p.title}
-                  className="aspect-[4/5] w-full object-cover"
-                />
-                <span className="absolute bottom-2 left-2 rounded-full bg-lime px-2 py-0.5 text-xs font-bold text-lime-foreground">
-                  {p.title}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
+      {error && (
+        <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
+          Error al cargar fotografías: {(error as Error).message}
+        </p>
       )}
 
       {isLoading ? (
@@ -230,71 +233,48 @@ function PhotosGallery() {
         </div>
       ) : !photos?.length ? (
         <p className="rounded-3xl bg-card p-8 text-center text-muted-foreground">
-          Aún no hay fotografías aprobadas
+          Aún no hay fotografías
           {filter !== "all" ? " para esta especie" : ""}.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {photos.map((p) => {
-            const liked = !!p.photo_likes?.some((l) => l.user_id === me?.user.id);
-
-            return (
-              <article key={p.id} className="overflow-hidden rounded-4xl bg-card shadow-card">
-                <button className="block w-full" onClick={() => setDetail(p.id)}>
+          {photos.map((p) => (
+            <article key={p.id} className="overflow-hidden rounded-4xl bg-card shadow-card">
+              <button type="button" className="block w-full" onClick={() => setDetail(p.id)}>
+                <div className="aspect-square w-full overflow-hidden">
                   <MediaImage
                     path={p.image_url}
                     alt={p.title}
-                    className="aspect-square w-full object-cover"
+                    className="h-full w-full object-cover"
                   />
-                </button>
+                </div>
+              </button>
 
-                <div className="space-y-2 p-4">
-                  <div className="flex items-center gap-2">
-                    <Avatar
-                      path={p.profiles?.avatar_url}
-                      name={p.profiles?.display_name}
-                      className="h-8 w-8 text-xs"
-                    />
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{p.profiles?.display_name}</p>
-                      <p className="text-xs text-muted-foreground">{formatDate(p.created_at)}</p>
-                    </div>
-
-                    <span className="rounded-full bg-nature px-2 py-0.5 text-xs font-bold text-nature-foreground">
-                      {speciesByKey[p.species as SpeciesKey]?.name}
-                    </span>
-                  </div>
-
+              <div className="space-y-2 p-4">
+                <div className="flex items-center justify-between gap-2">
                   <h3 className="font-bold">{p.title}</h3>
 
-                  {p.description && (
-                    <p className="line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
+                  {me?.user.id === p.user_id && (
+                    <button
+                      type="button"
+                      onClick={() => deletePhoto(p.id, me.user.id, qc)}
+                      className="rounded-xl p-2 text-destructive transition-colors hover:bg-destructive/10"
+                      title="Eliminar fotografía"
+                      aria-label="Eliminar fotografía"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   )}
-
-                  <div className="flex gap-4 pt-1 text-sm">
-                    <button
-                      onClick={() => toggleLike(p.id, liked)}
-                      className={`flex items-center gap-1 font-semibold ${
-                        liked ? "text-primary" : "text-muted-foreground"
-                      }`}
-                    >
-                      <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} />
-                      {p.photo_likes?.length ?? 0}
-                    </button>
-
-                    <button
-                      onClick={() => setDetail(p.id)}
-                      className="flex items-center gap-1 text-muted-foreground"
-                    >
-                      <MessageCircle className="h-4 w-4" />
-                      {p.photo_comments?.length ?? 0}
-                    </button>
-                  </div>
                 </div>
-              </article>
-            );
-          })}
+
+                <p className="text-xs text-muted-foreground">{formatDate(p.created_at)}</p>
+
+                <span className="rounded-full bg-nature px-2 py-0.5 text-xs font-bold text-nature-foreground">
+                  {speciesByKey[p.species as SpeciesKey]?.name ?? p.species}
+                </span>
+              </div>
+            </article>
+          ))}
         </div>
       )}
 
@@ -313,23 +293,27 @@ function PhotosGallery() {
 
 function MyAlbum() {
   const { data: me } = useMe();
+  const qc = useQueryClient();
   const [filter, setFilter] = useState<SpeciesKey | "all">("all");
   const [detail, setDetail] = useState<string | null>(null);
 
-  const { data: photos, isLoading } = useQuery({
+  const {
+    data: photos,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["my-album", me?.user.id],
     enabled: !!me,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("photos")
-        .select(
-          "*, profiles(display_name, username, avatar_url), photo_likes(user_id), photo_comments(id)",
-        )
+        .select("*")
         .eq("user_id", me!.user.id)
         .eq("status", "approved")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
+
       return data ?? [];
     },
   });
@@ -344,12 +328,18 @@ function MyAlbum() {
       <div className="rounded-4xl bg-violet p-6 text-violet-foreground">
         <h2 className="text-2xl font-extrabold">Mis fotografías</h2>
         <p className="mt-1 text-sm opacity-90">
-          Aquí encontrarás los encuentros con la fauna que has compartido y que ya fueron aprobados.
+          Aquí encontrarás los encuentros con la fauna que has compartido.
         </p>
 
         <p className="mt-4 font-display text-4xl font-extrabold">{photos?.length ?? 0}</p>
-        <p className="text-sm opacity-80">fotografías aprobadas</p>
+        <p className="text-sm opacity-80">fotografías compartidas</p>
       </div>
+
+      {error && (
+        <p className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive">
+          Error al cargar tu álbum: {(error as Error).message}
+        </p>
+      )}
 
       <div className="flex gap-2 overflow-x-auto pb-1">
         <Chip active={filter === "all"} onClick={() => setFilter("all")}>
@@ -380,34 +370,51 @@ function MyAlbum() {
           </h3>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Comparte una fotografía de la fauna del campus. Cuando sea aprobada, aparecerá aquí.
+            Comparte una fotografía de la fauna del campus. Aparecerá automáticamente en tu álbum.
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setDetail(p.id)}
-              className="overflow-hidden rounded-4xl bg-card text-left shadow-card transition-transform hover:scale-[1.01]"
-            >
-              <MediaImage
-                path={p.image_url}
-                alt={p.title}
-                className="aspect-square w-full object-cover"
-              />
+            <article key={p.id} className="overflow-hidden rounded-4xl bg-card shadow-card">
+              <button
+                type="button"
+                onClick={() => setDetail(p.id)}
+                className="block w-full text-left"
+              >
+                <MediaImage
+                  path={p.image_url}
+                  alt={p.title}
+                  className="aspect-square w-full object-cover"
+                />
+              </button>
 
-              <div className="space-y-1 p-4">
-                <p className="font-bold">{p.title}</p>
+              <div className="space-y-2 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-bold">{p.title}</p>
+
+                  {me && (
+                    <button
+                      type="button"
+                      onClick={() => deletePhoto(p.id, me.user.id, qc)}
+                      className="rounded-xl p-2 text-destructive transition-colors hover:bg-destructive/10"
+                      title="Eliminar fotografía"
+                      aria-label="Eliminar fotografía"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs text-muted-foreground">{formatDate(p.created_at)}</span>
 
                   <span className="rounded-full bg-nature px-2 py-0.5 text-xs font-bold text-nature-foreground">
-                    {speciesByKey[p.species as SpeciesKey]?.name}
+                    {speciesByKey[p.species as SpeciesKey]?.name ?? p.species}
                   </span>
                 </div>
               </div>
-            </button>
+            </article>
           ))}
         </div>
       )}
@@ -434,6 +441,7 @@ function Chip({
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${
         active ? "bg-primary text-primary-foreground" : "bg-card text-foreground"
@@ -443,6 +451,8 @@ function Chip({
     </button>
   );
 }
+
+/* ---------------- Subir fotografía ---------------- */
 
 function UploadDialog({
   open,
@@ -479,17 +489,24 @@ function UploadDialog({
     try {
       const path = await uploadMedia(file, "photos");
 
-      const { error } = await supabase.from("photos").insert({
-        user_id: me.user.id,
-        species,
-        title,
-        description,
-        image_url: path,
-      });
+      const { data, error } = await supabase
+        .from("photos")
+        .insert({
+          user_id: me.user.id,
+          species,
+          title: title.trim(),
+          description: description.trim() || null,
+          image_url: path,
+          status: "approved",
+        })
+        .select()
+        .single();
 
       if (error) throw error;
 
-      toast.success("¡Gracias! Tu foto quedó en moderación.");
+      console.log("Fotografía publicada:", data);
+
+      toast.success("¡Fotografía publicada correctamente!");
 
       setFile(null);
       setTitle("");
@@ -498,11 +515,21 @@ function UploadDialog({
 
       onOpenChange(false);
 
-      qc.invalidateQueries({ queryKey: ["photos"] });
-      qc.invalidateQueries({ queryKey: ["my-album"] });
-      qc.invalidateQueries({ queryKey: ["my-photo-status"] });
+      await qc.invalidateQueries({ queryKey: ["photos"] });
+      await qc.invalidateQueries({ queryKey: ["my-album"] });
     } catch (err) {
-      toast.error((err as Error).message);
+      console.error("Error al publicar fotografía:", err);
+
+      const error = err as {
+        message?: string;
+        details?: string;
+        hint?: string;
+      };
+
+      toast.error(
+        [error.message, error.details, error.hint].filter(Boolean).join(" — ") ||
+          "No se pudo publicar la fotografía.",
+      );
     } finally {
       setBusy(false);
     }
@@ -582,13 +609,15 @@ function UploadDialog({
           </label>
 
           <Button type="submit" variant="lime" size="lg" className="w-full" disabled={busy}>
-            {busy ? "Subiendo…" : "Enviar a moderación"}
+            {busy ? "Publicando…" : "Publicar fotografía"}
           </Button>
         </form>
       </DialogContent>
     </Dialog>
   );
 }
+
+/* ---------------- Detalle de fotografía ---------------- */
 
 function PhotoDetail({
   photo,
@@ -599,7 +628,7 @@ function PhotoDetail({
     title: string;
     description: string | null;
     species: string;
-    profiles: { display_name: string } | null;
+    profiles?: { display_name: string; avatar_url?: string } | null;
   };
 }) {
   const { data: me } = useMe();
@@ -616,6 +645,7 @@ function PhotoDetail({
         .order("created_at");
 
       if (error) throw error;
+
       return data ?? [];
     },
   });
@@ -660,7 +690,7 @@ function PhotoDetail({
       return;
     }
 
-    toast.success("Gracias, el equipo revisará esta foto.");
+    toast.success("Gracias por enviar tu reporte.");
   }
 
   return (
@@ -671,11 +701,17 @@ function PhotoDetail({
         <div>
           <h3 className="text-xl font-bold">{photo.title}</h3>
           <p className="text-sm text-muted-foreground">
-            {photo.profiles?.display_name} · {speciesByKey[photo.species as SpeciesKey]?.name}
+            {photo.profiles?.display_name} ·{" "}
+            {speciesByKey[photo.species as SpeciesKey]?.name ?? photo.species}
           </p>
         </div>
 
-        <button onClick={report} aria-label="Reportar" className="text-muted-foreground">
+        <button
+          type="button"
+          onClick={report}
+          aria-label="Reportar"
+          className="text-muted-foreground"
+        >
           <Flag className="h-4 w-4" />
         </button>
       </div>
